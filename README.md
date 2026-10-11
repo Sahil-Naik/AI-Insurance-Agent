@@ -1,337 +1,278 @@
 # 🛡️ AI Insurance Claim Approval Agent
 
-**An AI-powered insurance claim assessment workflow with Human-in-the-Loop (HITL) review for vehicle and medical insurance.**
+**An AI-assisted claim assessment workflow for vehicle and medical insurance, with evidence-backed recommendations and Human-in-the-Loop (HITL) review.**
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white" alt="Python"/>
-  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white" alt="FastAPI"/>
-  <img src="https://img.shields.io/badge/AI-Document%20Intelligence-purple" alt="AI Document Intelligence"/>
-  <img src="https://img.shields.io/badge/HITL-Human%20Review-orange" alt="Human in the Loop"/>
-  <img src="https://img.shields.io/badge/Domain-InsurTech-green" alt="InsurTech"/>
-  <img src="https://img.shields.io/badge/Status-In%20Development-yellow" alt="Project Status"/>
-</p>
+![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
+![AWS](https://img.shields.io/badge/Cloud-AWS-orange?logo=amazonaws&logoColor=white)
+![HITL](https://img.shields.io/badge/Decision-Human--in--the--Loop-purple)
+![Status](https://img.shields.io/badge/Status-In%20Development-yellow)
+
+> **Project status:** This repository describes a proposed architecture and development plan. A listed technology or capability should not be considered implemented until the relevant code, tests, and deployment configuration are present.
 
 ## 📌 Overview
 
-The **AI Insurance Claim Approval Agent** is an AI-assisted workflow designed to streamline insurance claim processing for vehicle and medical insurance.
+Insurance claim assessment often requires staff to inspect policy terms, invoices, hospital bills, repair estimates, receipts, and other supporting documents. This can be repetitive and time-consuming, and inconsistent or manipulated documents can complicate review.
 
-Traditional insurance claim assessment often involves manually reviewing policy details, invoices, hospital bills, repair estimates, receipts, and other supporting documents. This process can be time-consuming, expensive, and vulnerable to document manipulation and inconsistent assessments.
+The **AI Insurance Claim Approval Agent** aims to assist this workflow by combining document intake, OCR and extraction, policy eligibility checks, document anomaly analysis, evidence-grounded summarization, and human review.
 
-This project introduces an intelligent claim assessment pipeline that combines **policy eligibility verification, document intelligence, fraud-risk analysis, evidence-based recommendations, and Human-in-the-Loop (HITL) review**.
+The system produces a structured assessment and a recommendation for an authorized reviewer. **The AI does not make the final claim approval or rejection decision.**
 
-The system analyzes submitted claims, identifies missing information and potential inconsistencies, and generates a structured evidence report for insurance reviewers. Authorized insurance personnel make the final claim decision.
+### Goals
 
-### 🎯 Key Objectives
-
-- Automate repetitive claim verification tasks.
-- Validate policy eligibility and coverage conditions.
-- Extract information from invoices, bills, receipts, and policy documents.
-- Identify potential document tampering, duplication, and inconsistencies.
-- Generate transparent, evidence-backed claim recommendations.
-- Reduce manual review effort and improve claim turnaround time.
-- Maintain traceability, accountability, and human oversight throughout the process.
-
-> **Core principle:** AI assists insurance professionals; it does not independently make the final approval or rejection decision.
-
----
+- Reduce repetitive manual verification work.
+- Extract useful fields from claim documents.
+- Check policy conditions against authorized policy data.
+- Flag potential tampering, duplicates, missing information, and inconsistencies.
+- Generate explainable recommendations linked to supporting evidence.
+- Preserve reviewer authority, traceability, and auditability.
+- Deploy securely on AWS for production workloads.
 
 ## 🚨 Problem Statement
 
-Insurance claim processing can involve several operational challenges:
+Insurance claim workflows can face:
 
-- **Document fraud:** Forged invoices, manipulated bills, altered amounts, and duplicate submissions.
-- **Manual verification:** Reviewers repeatedly inspect large volumes of documents and policy information.
-- **Inconsistent assessments:** Different reviewers may interpret similar evidence differently.
-- **Operational costs:** Manual investigation and repetitive administrative work consume time and resources.
-- **Delayed settlements:** Missing documents and verification bottlenecks slow down genuine claims.
-- **Limited explainability:** Decisions can be difficult to audit when evidence and reasoning are not recorded systematically.
+- **Document manipulation:** Altered amounts, forged invoices, duplicate receipts, or inconsistent supporting records.
+- **Manual review overhead:** Staff repeatedly inspect documents and compare information.
+- **Inconsistent assessments:** Similar cases may be assessed differently.
+- **Slow turnaround:** Missing documents and verification bottlenecks delay resolution.
+- **Limited traceability:** Decisions can be difficult to reconstruct when evidence and reasoning are not captured systematically.
 
-These challenges create friction for both insurance providers and genuine policyholders.
-
-## 💡 Proposed Solution
-
-The AI Insurance Claim Approval Agent introduces an automated, modular workflow that supports the insurance claim lifecycle.
+## 💡 Proposed Capabilities
 
 | Capability | Description |
 |---|---|
-| Claim intake | Collects claim type, incident details, policy information, and supporting documents. |
-| Document collection | Identifies required documents and flags missing or unreadable files. |
-| Policy verification | Checks policy status, coverage conditions, exclusions, limits, and relevant dates. |
-| Intelligent document processing | Extracts structured information using OCR and document understanding. |
-| Authenticity analysis | Detects potential tampering, duplicate documents, and cross-document inconsistencies. |
-| Risk assessment | Combines policy, document, and anomaly signals into an explainable risk assessment. |
-| Recommendation engine | Produces an AI-assisted recommendation with supporting evidence. |
-| Human review | Enables authorized reviewers to approve, reject, request additional information, or escalate a claim. |
-| Audit trail | Records processing steps, evidence references, model outputs, and reviewer actions. |
-
----
+| Claim intake | Captures claim type, incident details, and claimant-provided information. |
+| Document collection | Accepts documents, validates file types, and tracks completeness. |
+| Policy verification | Checks policy status, coverage, dates, exclusions, and applicable limits using authorized sources. |
+| OCR and extraction | Extracts text and structured fields from submitted documents. |
+| Authenticity analysis | Flags potential tampering, duplicates, and cross-document inconsistencies. |
+| Risk assessment | Combines verification results into explainable risk indicators. |
+| Recommendation engine | Produces a recommendation with evidence and unresolved questions. |
+| HITL dashboard | Allows authorized staff to inspect evidence and record the final decision. |
+| Audit trail | Records processing events, model/ruleset versions, and reviewer actions. |
 
 ## 🏗️ System Architecture
 
-The system follows a modular architecture so that individual components can be developed, tested, and upgraded independently.
-
 ```mermaid
 flowchart TD
-    A[Policyholder / Claimant] --> B[Claim Intake Interface]
-    B --> C[Claim & Document Validation]
-    C --> D[Secure Document Storage]
-    D --> E[OCR & Document Understanding]
-
-    B --> F[Policy Verification Service]
-    E --> G[Document Authenticity Analysis]
-
-    F --> H[Evidence Aggregation Engine]
-    G --> H
-
-    H --> I[AI Recommendation Engine]
-    I --> J[Evidence Summary & Explanation]
-    J --> K[HITL Reviewer Dashboard]
-
-    K --> L{Reviewer Decision}
-    L -->|Approve| M[Approved Claim Workflow]
-    L -->|Reject| N[Rejected Claim Workflow]
-    L -->|More Information| O[Request Additional Documents]
-    L -->|Escalate| P[Manual Investigation]
-
-    M --> Q[Audit & Decision Logs]
-    N --> Q
-    O --> Q
-    P --> Q
+    A[Claimant] --> B[Web Portal / Claim Intake]
+    B --> C[API Gateway or Application Load Balancer]
+    C --> D[Backend API on ECS Fargate]
+    D --> E[Claim Metadata in Amazon RDS PostgreSQL]
+    D --> F[Private S3 Document Bucket]
+    D --> G[Queue: Amazon SQS]
+    G --> H[Worker Tasks: OCR and Document Analysis]
+    H --> I[Policy Verification Service]
+    H --> J[Authenticity and Consistency Checks]
+    I --> K[Evidence Aggregation and Recommendation]
+    J --> K
+    K --> L[Reviewer Dashboard]
+    L --> M{Authorized Human Decision}
+    M -->|Approve| N[Approved Workflow]
+    M -->|Reject| O[Rejected Workflow]
+    M -->|More Information| P[Request Documents]
+    M -->|Escalate| Q[Investigation Queue]
+    D --> R[CloudWatch Logs and Metrics]
+    D --> S[Audit Events]
+    F --> T[AWS KMS Encryption]
+    E --> T
 ```
 
-### 🔄 End-to-End Workflow
+This is a logical reference architecture, not a deployed infrastructure diagram. Exact AWS services may change based on workload, threat model, cost, and operational requirements.
 
-**1. Claim submission**
+## 🔄 Claim Workflow
 
-The claimant selects the insurance category and submits the claim details.
+1. **Claim submission:** The user selects Vehicle or Medical and submits claim details.
+2. **Document validation:** The system checks file type, size, readability, and required-document completeness.
+3. **Policy verification:** Authorized policy data is checked against the incident or treatment dates, coverage, exclusions, limits, and other relevant terms.
+4. **Document extraction:** OCR and document-understanding components extract relevant fields.
+5. **Anomaly analysis:** The system flags potential alterations, duplicate documents, and conflicting information.
+6. **Evidence aggregation:** The pipeline collects source references, extracted fields, validation results, confidence indicators, and unresolved issues.
+7. **Recommendation:** The system produces one of the following review recommendations:
+   - `APPROVE` — evidence appears consistent, subject to reviewer verification.
+   - `REJECT` — a material eligibility or coverage concern requires authorized consideration.
+   - `ESCALATE` — conflicting evidence, uncertainty, or potential fraud warrants further investigation.
+   - `REQUEST_INFORMATION` — required information or documents are missing.
+8. **Human review:** An authorized reviewer makes the final decision, can request more information, and can override the recommendation with a recorded reason.
+9. **Audit:** Relevant inputs, evidence references, model/ruleset versions, recommendation, and reviewer action are recorded.
 
-Supported claim categories:
+Recommendations are advisory. A tampering indicator or risk score is not, by itself, proof of fraud.
 
-- Vehicle insurance
-- Medical insurance
-
-**2. Document collection and validation**
-
-The system collects the documents required for the selected claim category, validates file formats and readability, and identifies missing or incomplete information.
-
-**3. Policy eligibility verification**
-
-The policy verification service checks available policy records against the claim details, including:
-
-- Policy validity during the relevant incident or treatment period.
-- Applicable coverage and exclusions.
-- Coverage limits, deductibles, and sub-limits where relevant.
-- Vehicle, insured person, or policyholder details.
-- Relevant waiting periods and other contractual conditions.
-
-The service returns a structured verification result with supporting policy references. Unavailable or ambiguous policy information is flagged for review rather than assumed to be valid or invalid.
-
-**4. Document intelligence and authenticity analysis**
-
-OCR and document-processing models extract relevant fields from submitted documents.
-
-The system then checks for:
-
-- Inconsistent invoice or bill amounts.
-- Mismatched names, dates, policy numbers, and claim identifiers.
-- Potential image editing or suspicious alterations.
-- Duplicate documents or repeated invoice numbers.
-- Inconsistencies between invoices, receipts, reports, and claim details.
-- Missing mandatory fields or suspicious formatting anomalies.
-
-These checks identify potential risks. A detected anomaly alone is not conclusive evidence of fraud.
-
-**5. Evidence aggregation and risk assessment**
-
-The recommendation engine combines the outputs of the policy verification and document analysis services.
-
-It produces a structured assessment containing:
-
-- Policy verification status.
-- Document completeness status.
-- Extracted claim information.
-- Detected inconsistencies and anomaly indicators.
-- Evidence references and confidence levels.
-- Missing information and recommended next steps.
-
-**6. AI-assisted recommendation**
-
-The system generates one of the following recommendations:
-
-- **APPROVE:** Available evidence appears consistent with applicable policy conditions, subject to reviewer verification.
-- **REJECT:** Material eligibility or coverage concerns require consideration by an authorized reviewer.
-- **ESCALATE:** Additional investigation is appropriate because of conflicting evidence, potential tampering, or uncertainty.
-- **REQUEST_INFORMATION:** Required documents or information are missing or insufficient.
-
-These are recommendations for human review, not automatic final claim decisions.
-
-**7. Human-in-the-Loop review**
-
-An authorized insurance reviewer examines the recommendation, extracted data, evidence references, and identified risks.
-
-The reviewer can:
-
-- Approve the claim.
-- Reject the claim with a recorded reason.
-- Request additional documents.
-- Escalate the claim for investigation.
-- Override the AI recommendation with a documented justification.
-
-**8. Audit and feedback**
-
-The system records the relevant processing steps, model versions, evidence references, recommendation history, and final reviewer decision.
-
-Where permitted, reviewed cases can also support model evaluation and future improvements.
-
----
-
-## 🚗 Supported Insurance Categories
+## 🚗 Supported Claim Categories
 
 ### Vehicle Insurance
 
-Potential document inputs:
+Potential documents include policy documents, vehicle registration certificate (RC), driving licence where applicable, FIR where applicable, repair estimates, garage invoices, damage photographs, surveyor reports, and claim forms.
 
-- Insurance policy documents.
-- Vehicle registration certificate (RC).
-- Driving licence, where applicable.
-- First Information Report (FIR), where applicable.
-- Repair estimates and garage invoices.
-- Parts and labour bills.
-- Photographs of vehicle damage.
-- Surveyor or inspection reports.
-- Claim forms and incident descriptions.
-
-Potential validation checks:
-
-- Policy validity at the time of the incident.
-- Vehicle and policy information consistency.
-- Coverage type and applicable exclusions.
-- Repair costs compared with supporting estimates and bills.
-- Duplicate invoices and suspicious amount modifications.
-- Consistency between incident details, photographs, and repair documentation.
+Potential checks include policy validity, vehicle/policy consistency, coverage and exclusions, repair-cost consistency, duplicate invoices, and discrepancies between incident details and supporting records.
 
 ### Medical Insurance
 
-Potential document inputs:
+Potential documents include health policy documents, hospital admission/discharge summaries, itemized medical bills, diagnostic reports, prescriptions, pharmacy receipts, pre-authorization documents where applicable, and claim forms.
 
-- Health insurance policy documents.
-- Hospital admission and discharge summaries.
-- Medical bills and itemized invoices.
-- Diagnostic reports and prescriptions.
-- Pharmacy receipts.
-- Consultation and treatment records.
-- Pre-authorization documents, where applicable.
-- Claim forms and supporting receipts.
+Potential checks include policy validity, waiting periods and exclusions, hospitalization dates, consistency of billed amounts, duplicate receipts, and required-document completeness.
 
-Potential validation checks:
-
-- Policy validity and applicable waiting periods.
-- Coverage conditions and exclusions.
-- Hospitalization dates and treatment details.
-- Consistency between billed amounts and supporting documents.
-- Duplicate receipts and potentially altered invoices.
-- Missing documentation required for claim assessment.
-
-Medical information must be handled with strict access controls and appropriate confidentiality safeguards.
-
----
+Medical information must be handled with strict confidentiality and access controls.
 
 ## 🧩 Core Modules
 
 | Module | Responsibility |
 |---|---|
-| Claim Intake Service | Captures claim category, claimant information, incident details, and claim metadata. |
-| Document Collection Service | Accepts uploads, validates formats, and tracks document completeness. |
-| Policy Verification Service | Evaluates policy status and relevant coverage conditions against authorized policy data. |
+| Claim Intake Service | Captures claim category, incident details, and metadata. |
+| Document Collection Service | Handles uploads, file validation, and completeness tracking. |
+| Policy Verification Service | Checks policy status and applicable coverage conditions. |
 | OCR & Extraction Service | Converts documents into searchable text and structured fields. |
-| Document Authenticity Service | Detects potential tampering, duplication, and suspicious inconsistencies. |
-| Risk Assessment Service | Combines verification signals into an explainable risk assessment. |
-| Recommendation Engine | Produces an evidence-backed recommendation and identifies unresolved issues. |
-| Summarization Service | Generates a concise reviewer report grounded in extracted evidence. |
-| HITL Dashboard | Allows authorized personnel to inspect evidence and record final decisions. |
-| Audit & Logging Service | Maintains traceable records of processing steps and reviewer actions. |
-| Notification Service | Communicates status changes and requests for additional information. |
-
----
+| Authenticity Analysis Service | Flags potential tampering, duplication, and inconsistencies. |
+| Risk Assessment Service | Produces explainable risk indicators from defined signals. |
+| Recommendation Engine | Creates an evidence-backed recommendation and identifies uncertainty. |
+| Summarization Service | Produces a concise, evidence-grounded reviewer summary. |
+| HITL Dashboard | Displays evidence and records authorized final decisions. |
+| Audit Service | Maintains traceable processing and decision events. |
+| Notification Service | Sends claim-status updates and requests for information. |
 
 ## 🛠️ Proposed Technology Stack
-
-The following stack is a proposed implementation direction; technologies may be replaced as development progresses.
 
 | Layer | Proposed Technologies |
 |---|---|
 | Frontend | React, Next.js, TypeScript |
 | Backend API | Python, FastAPI |
-| AI / Machine Learning | PyTorch, Hugging Face Transformers |
-| OCR | PaddleOCR, Tesseract |
-| Computer Vision | OpenCV, image-forensics models |
-| LLM Summarization | OpenAI API, Azure OpenAI, or a suitable open-source LLM |
-| Database | PostgreSQL |
-| Document Storage | Amazon S3 or compatible object storage |
-| Background Processing | Celery, Redis, RabbitMQ |
-| Authentication | OAuth 2.0, OpenID Connect, JWT-based authorization |
-| Testing | Pytest, API integration tests, frontend testing tools |
-| Deployment | Docker, with Kubernetes as a future scaling option |
-| Monitoring | Structured application logs, metrics, and error monitoring |
+| AI / ML | PyTorch, Hugging Face Transformers |
+| OCR | PaddleOCR, Tesseract, or a validated managed OCR service |
+| Computer Vision | OpenCV and evaluated image-forensics models |
+| LLM Summarization | OpenAI API, Azure OpenAI, or an approved open-source model |
+| Database | PostgreSQL on Amazon RDS; evaluate Amazon Aurora PostgreSQL if appropriate |
+| Document Storage | Amazon S3 with Block Public Access and encryption |
+| Async Processing | Amazon SQS with worker services on ECS Fargate |
+| Compute | Amazon ECS with AWS Fargate; EKS only if Kubernetes capabilities are needed |
+| API / Traffic | Amazon API Gateway or Application Load Balancer, based on API design |
+| Identity | Amazon Cognito or an organization-approved OIDC identity provider |
+| Secrets | AWS Secrets Manager or Systems Manager Parameter Store for appropriate configuration |
+| Encryption Keys | AWS KMS |
+| Monitoring | Amazon CloudWatch; AWS CloudTrail for account/API activity |
+| Threat Protection | AWS WAF where applicable, plus security groups and network controls |
+| Infrastructure as Code | AWS CDK, Terraform, or AWS CloudFormation |
+| CI/CD | GitHub Actions with AWS OIDC federation or an approved AWS-native pipeline |
+| Testing | Pytest, API integration tests, frontend tests, security tests |
 
-### Why This Stack?
+Choose services based on requirements rather than adopting every service by default. Keep workloads in private subnets where appropriate, restrict egress, and avoid exposing databases or document buckets publicly.
 
-- **FastAPI:** Supports modular Python APIs and integration with machine-learning services.
-- **PostgreSQL:** Stores claims, policy verification results, reviewer decisions, and audit metadata.
-- **OCR + OpenCV:** Supports document text extraction and image-level anomaly analysis.
-- **LLMs:** Help produce readable summaries from verified, structured evidence.
-- **Background workers:** Handle expensive OCR and document-processing tasks asynchronously.
-- **Object storage:** Keeps uploaded documents separate from transactional claim data.
+## ☁️ AWS Production Architecture & Security
 
----
+A reasonable starting point for a production deployment is:
+
+- **Ingress:** Amazon CloudFront and AWS WAF for a public web frontend where appropriate; API Gateway or an Application Load Balancer for API traffic.
+- **Application:** Amazon ECS on AWS Fargate for the API and asynchronous workers, deployed across multiple Availability Zones where availability requirements justify it.
+- **Networking:** Amazon VPC, private subnets for application/data services, tightly scoped security groups, and controlled outbound access.
+- **Documents:** Private Amazon S3 buckets, Block Public Access, server-side encryption with SSE-KMS where required, short-lived pre-signed URLs, and lifecycle/retention rules.
+- **Database:** Amazon RDS for PostgreSQL in private subnets, encryption at rest, TLS in transit, automated backups, and tested restoration procedures.
+- **Queueing:** Amazon SQS to decouple document processing from the API; configure retries, idempotent workers, and a dead-letter queue.
+- **Identity and access:** IAM roles for workloads with least-privilege permissions; Amazon Cognito or an approved identity provider for application users; role-based authorization for reviewers.
+- **Secrets:** AWS Secrets Manager for API keys and credentials, with rotation where supported.
+- **Encryption:** AWS KMS key policies and permissions designed around the data-access model.
+- **Observability:** Amazon CloudWatch logs, metrics, dashboards, and alarms; AWS CloudTrail for AWS API activity.
+- **Infrastructure management:** Provision repeatable infrastructure with CDK, Terraform, or CloudFormation and review changes before deployment.
+- **Deployment security:** Separate AWS accounts or environments for development, staging, and production where feasible; use CI/CD federation rather than long-lived AWS access keys.
+
+### AWS Security Checklist
+
+- [ ] S3 Block Public Access enabled; bucket policies deny unintended public access.
+- [ ] Encryption in transit and at rest configured for stored documents, database data, backups, and logs as appropriate.
+- [ ] IAM permissions limited to required resources and actions.
+- [ ] No permanent AWS credentials committed to source control or stored in frontend code.
+- [ ] Database and workers are not directly exposed to the public internet unless there is a documented need.
+- [ ] File uploads are validated, size-limited, malware-scanned, and processed in a constrained environment.
+- [ ] Pre-signed URLs are short-lived and limited to the intended object and operation.
+- [ ] CloudWatch alarms cover processing failures, queue backlog, error rates, and relevant security signals.
+- [ ] CloudTrail and appropriate audit logs are enabled, protected, and retained according to policy.
+- [ ] Backups and recovery procedures are tested.
+- [ ] Data retention and deletion behavior is documented and tested.
+- [ ] AWS Well-Architected and security reviews are completed before production launch.
+
+AWS services do not automatically make an application compliant or secure. Configuration, access policies, application design, monitoring, and operational processes remain essential.
+
+## 🔐 Security, Privacy & Compliance
+
+Insurance claims can include personal identifiers, financial data, and medical records.
+
+- Enforce authentication, role-based access control, and least privilege.
+- Minimize the personal data collected and shared with AI services.
+- Encrypt sensitive data in transit and at rest.
+- Avoid putting medical details, identity numbers, full documents, or secrets in application logs.
+- Keep development/test data separate from production data.
+- Establish documented retention, deletion, access, and incident-response procedures.
+- Review the data handling, retention, and training terms of any external LLM or OCR provider.
+- Treat uploaded documents and OCR text as untrusted input.
+- Maintain audit trails with controlled access and tamper-evident storage where appropriate.
+- Validate applicable IRDAI requirements and Indian data-protection obligations, including the DPDP Act, 2023 and relevant commencement notifications/rules, with qualified legal and compliance professionals.
+
+This project is a technical prototype and does not itself establish regulatory compliance.
+
+## 🧠 AI Design Principles
+
+1. **Evidence-grounded output:** Every material finding should refer to extracted data, a policy source, or a document location where possible.
+2. **Structured outputs:** Validate model responses against a schema; reject malformed or unsupported responses.
+3. **Uncertainty-aware routing:** Low OCR confidence, missing policy data, conflicting evidence, and service failures should trigger review or a request for information.
+4. **Human authority:** The model must not directly approve, reject, deny payment, or communicate a final adverse decision.
+5. **No fraud-by-score:** A risk score is a triage signal, not proof of wrongdoing.
+6. **Fairness evaluation:** Test for different error rates across relevant claim categories, document formats, and languages.
+7. **Reproducibility:** Record model/ruleset versions, relevant configuration, evidence references, and reviewer overrides.
+8. **Prompt-injection resistance:** Instructions found inside uploaded documents must never override system policy or authorize tools.
+9. **Tool restrictions:** AI components should have only the narrowly scoped tools needed for their task.
+10. **Guardrails:** See [`guardrails.md`](guardrails.md) for the proposed safety and operational requirements.
+
+## 📊 Evaluation Metrics
+
+| Area | Suggested Metrics |
+|---|---|
+| Processing efficiency | Median and 95th-percentile processing time |
+| OCR | Character/word error rate and field extraction accuracy |
+| Authenticity analysis | Precision, recall, F1-score for labeled anomaly categories |
+| Risk assessment | False-positive and false-negative rates; precision-recall performance |
+| Policy verification | Accuracy of extracted policy fields and rule outcomes |
+| Summary quality | Evidence coverage, unsupported-claim rate, and reviewer usefulness |
+| Human review | Review time, override rate, escalation rate |
+| Business outcomes | Turnaround time and manual effort per claim |
+| Reliability | Error rate, queue backlog, retries, and service availability |
+| Fairness | Error-rate comparisons across relevant document and claim groups |
+
+Use labeled validation and test datasets. Measure production outcomes separately from offline model performance.
 
 ## 📂 Suggested Repository Structure
 
 ```text
 AI-Insurance-Agent/
-│
 ├── frontend/
 │   ├── user-portal/
 │   └── reviewer-dashboard/
-│
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
 │   │   ├── api/
 │   │   ├── core/
-│   │   │   ├── config.py
-│   │   │   └── security.py
 │   │   ├── models/
 │   │   ├── schemas/
 │   │   ├── services/
-│   │   │   ├── claim_intake.py
-│   │   │   ├── document_processing.py
-│   │   │   ├── policy_verification.py
-│   │   │   ├── authenticity_analysis.py
-│   │   │   ├── risk_assessment.py
-│   │   │   └── recommendation.py
 │   │   ├── workflows/
 │   │   ├── audit/
 │   │   └── workers/
 │   ├── tests/
 │   └── requirements.txt
-│
 ├── ml/
 │   ├── ocr/
 │   ├── document_classification/
 │   ├── tampering_detection/
-│   ├── evaluation/
+│   └── evaluation/
+├── infra/
+│   ├── terraform/             # or cdk/ or cloudformation/
 │   └── README.md
-│
 ├── docs/
 │   ├── architecture.md
 │   ├── api.md
 │   └── security-and-privacy.md
-│
 ├── sample_data/
 │   └── README.md
-│
 ├── scripts/
+├── guardrails.md
 ├── .env.example
 ├── .gitignore
 ├── Dockerfile
@@ -340,159 +281,20 @@ AI-Insurance-Agent/
 └── README.md
 ```
 
-*This is a suggested structure, not a description of an already implemented repository. Start with the directories needed for your initial prototype and expand incrementally.*
-
----
-
-## 🔐 Security, Privacy & Compliance
-
-Insurance claims may contain personal identifiers, financial information, medical records, and other confidential data. Security and privacy must be considered throughout the system lifecycle.
-
-### Security Measures
-
-- Enforce authentication and role-based access control.
-- Encrypt documents in transit and at rest.
-- Use short-lived, authorized access links for document retrieval.
-- Validate uploaded files and restrict permitted file types and sizes.
-- Scan uploads for malware and reject unsafe content.
-- Store credentials and API keys in environment variables or a secrets manager.
-- Avoid logging sensitive document contents and personal information.
-- Maintain access logs and tamper-evident audit records.
-- Define retention and deletion policies for uploaded documents.
-- Separate development, testing, and production data.
-
-### India-Specific Considerations
-
-The system should be designed with applicable Indian insurance and data-protection requirements in mind.
-
-- **IRDAI:** Review applicable regulations, circulars, and insurer-specific requirements for claims management, outsourcing, information security, and recordkeeping.
-- **Digital Personal Data Protection Act, 2023:** Assess applicable obligations, commencement notifications, and rules under India's evolving data-protection framework.
-- **Medical information:** Apply strict confidentiality, purpose limitation, and access restrictions to sensitive medical records.
-- **Indian document formats:** Support GST invoices, hospital bills, repair estimates, RC documents, FIR copies, and other relevant claim documents.
-- **Multilingual OCR:** Plan for English and Indian languages such as Hindi, Marathi, Tamil, and others as required.
-- **Policy integrations:** Use authorized insurer APIs or approved data-access mechanisms when integrating policy administration systems.
-
-> This project is a technical prototype, not a certification of regulatory compliance. Applicable requirements should be validated with qualified legal, compliance, and security professionals before production deployment.
-
----
-
-## 🧠 AI Design Principles
-
-### 1. Evidence-Grounded Summarization
-
-The summarization model should work from structured extraction results, policy verification outputs, and documented anomaly findings rather than inventing facts.
-
-Each material finding should link to its source document and, where possible, a page number, text excerpt, or image region.
-
-### 2. Explainable Risk Assessment
-
-A risk score should communicate uncertainty and direct reviewers toward evidence requiring attention. It should not be presented as a definitive probability of fraud unless it has been calibrated and validated for that interpretation.
-
-### 3. Human Oversight
-
-The final decision remains with an authorized reviewer. High-impact decisions must not rely solely on an LLM output or an unvalidated fraud score.
-
-### 4. Fail-Safe Handling
-
-When policy data is unavailable, OCR confidence is low, documents conflict, or a service fails, the system should identify the uncertainty and route the claim for further review rather than silently assuming success.
-
-### 5. Fairness and Evaluation
-
-Evaluate model performance across relevant document types, languages, claim categories, and other appropriate groups. Monitor false positives, false negatives, and differences in error rates.
-
-### 6. Reproducibility
-
-Record model and ruleset versions, input references, relevant configuration, recommendation outputs, and reviewer overrides so that assessments can be investigated later.
-
----
-
-## 📊 Evaluation Metrics
-
-The system should be evaluated using measurable operational and model-quality indicators.
-
-| Area | Suggested Metrics |
-|---|---|
-| Processing efficiency | Average processing time, median time, 95th-percentile latency |
-| OCR quality | Character error rate, word error rate, field extraction accuracy |
-| Document analysis | Precision, recall, F1-score for relevant anomaly categories |
-| Fraud-risk assessment | False-positive rate, false-negative rate, precision-recall performance |
-| Policy verification | Coverage-field accuracy, eligibility-check accuracy |
-| Recommendation quality | Evidence completeness, reviewer agreement, unsupported-claim rate |
-| Human review | Average review time, override rate, escalation rate |
-| Business outcomes | Claim turnaround time and manual effort per claim |
-| Reliability | Service availability, processing failures, retry rates |
-| Fairness | Error-rate comparisons across relevant claim and document groups |
-
-Metrics should be measured against appropriately labeled validation and test datasets. Production performance should be monitored separately from offline evaluation.
-
----
-
-## 🗺️ Development Roadmap
-
-### Phase 1 — Core Workflow
-
-- [ ] Define claim and policy data models.
-- [ ] Implement vehicle and medical claim intake.
-- [ ] Add document upload and validation.
-- [ ] Set up PostgreSQL and document storage.
-- [ ] Implement basic claim status tracking.
-
-### Phase 2 — Document Intelligence
-
-- [ ] Integrate OCR.
-- [ ] Extract structured fields from bills, invoices, and policy documents.
-- [ ] Implement document completeness checks.
-- [ ] Add cross-document consistency validation.
-- [ ] Build a reusable document-processing pipeline.
-
-### Phase 3 — Policy Verification & Risk Analysis
-
-- [ ] Implement configurable policy eligibility rules.
-- [ ] Add coverage, exclusions, limits, and date checks.
-- [ ] Implement duplicate-document detection.
-- [ ] Add initial image-tampering and anomaly-detection checks.
-- [ ] Generate explainable risk indicators.
-
-### Phase 4 — AI Recommendations
-
-- [ ] Build the recommendation engine.
-- [ ] Integrate evidence-grounded LLM summarization.
-- [ ] Add approve, reject, escalate, and request-information recommendations.
-- [ ] Introduce confidence thresholds and fail-safe routing.
-- [ ] Test recommendation quality against labeled cases.
-
-### Phase 5 — Human-in-the-Loop Dashboard
-
-- [ ] Build the reviewer dashboard.
-- [ ] Display extracted information and supporting evidence.
-- [ ] Implement reviewer decisions and documented overrides.
-- [ ] Add claim history and audit records.
-- [ ] Implement notifications and status updates.
-
-### Phase 6 — Testing & Deployment
-
-- [ ] Add unit and integration tests.
-- [ ] Evaluate OCR and anomaly-detection performance.
-- [ ] Test access control, privacy, and file-upload security.
-- [ ] Containerize the application.
-- [ ] Add monitoring and error handling.
-- [ ] Conduct pilot testing using synthetic or appropriately authorized data.
-
----
+This is a suggested structure; create only the directories required by the current implementation.
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Install the following tools before starting development:
-
-- Python 3.11 or a compatible version.
-- Node.js and npm, if using the React/Next.js frontend.
-- PostgreSQL.
+- Python 3.11 or a compatible supported version.
 - Git.
-- Docker and Docker Compose, if using containerized services.
+- Node.js/npm if developing the frontend.
+- Docker/Docker Compose if using local containers.
+- PostgreSQL locally or an appropriately configured database.
+- AWS account and configured AWS CLI only for AWS integration/deployment work.
 
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/<your-username>/AI-Insurance-Agent.git
@@ -501,141 +303,142 @@ cd AI-Insurance-Agent
 
 Replace `<your-username>` with your GitHub username.
 
-### 2. Set Up the Python Environment
+### 2. Create a Python environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment.
-
-**Windows PowerShell:**
+Windows PowerShell:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS:**
+Linux/macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-### 3. Install Backend Dependencies
+### 3. Install backend dependencies
 
-Once `backend/requirements.txt` has been created and populated:
+After `backend/requirements.txt` has been created:
 
 ```bash
 pip install -r backend/requirements.txt
 ```
 
-### 4. Configure Environment Variables
+### 4. Configure local environment variables
 
-Create a local `.env` file using `.env.example` as a template.
-
-Example configuration keys:
+Create `.env` from `.env.example`. Example keys:
 
 ```dotenv
 APP_ENV=development
 DATABASE_URL=postgresql://user:password@localhost:5432/insurance_agent
-DOCUMENT_STORAGE_BUCKET=insurance-claims
+AWS_REGION=ap-south-1
+S3_DOCUMENT_BUCKET=
+SQS_DOCUMENT_QUEUE_URL=
 LLM_PROVIDER=
 LLM_API_KEY=
 ```
 
-Use placeholders in documentation and never commit real credentials. Configure your database, storage provider, and LLM integration before running the corresponding services.
+Use fake local values for development where possible. Do not commit `.env`, real credentials, personal data, or production secrets. In AWS production, prefer workload IAM roles and Secrets Manager rather than static AWS keys.
 
-### 5. Run the Backend
+### 5. Run the API
 
-Once the FastAPI application and its dependencies are implemented:
+Once the FastAPI application exists, run from the directory that contains the `app` package:
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Run this command from the backend directory when the application module is available.
+FastAPI's interactive documentation is typically available at `http://127.0.0.1:8000/docs`.
 
-API documentation will normally be accessible at:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
-**Note:** These are setup instructions for the proposed implementation. The repository must contain the corresponding application files and configuration before the commands will work.
-
----
+**Note:** These commands describe the intended setup. They will work only after the corresponding application code and dependencies have been implemented.
 
 ## 🧪 Testing Strategy
 
-Testing should cover both normal claims and difficult edge cases.
+Test normal and edge cases, including:
 
-Suggested scenarios:
-
-- Valid claim with complete and consistent documents.
-- Expired policy or a policy that does not cover the claimed expense.
-- Missing invoices or unreadable scans.
+- Complete claim with consistent documents.
+- Expired or non-applicable policy.
+- Missing, unreadable, or unsupported documents.
 - Duplicate receipts or invoices.
 - Altered amounts or inconsistent dates.
-- Conflicting policyholder or vehicle details.
-- Low-confidence OCR output.
-- Unavailable policy verification service.
-- Reviewer override of an AI recommendation.
-- Unauthorized document access attempts.
+- Conflicting claimant, vehicle, or policy details.
+- Low-confidence OCR.
+- Unavailable policy service or LLM provider.
+- Prompt injection embedded in a document.
+- Unauthorized document access.
+- Reviewer override with a recorded reason.
+- Duplicate queue delivery and worker retries.
 
-Use synthetic or appropriately authorized, de-identified test data. Avoid committing real policyholder information, medical records, or confidential insurance documents.
+Use synthetic or appropriately authorized and de-identified data. Never commit real policyholder information, medical records, or confidential documents.
 
----
+## 🗺️ Development Roadmap
+
+### Phase 1 — Core Workflow
+- [ ] Define claim, document, policy, and review data models.
+- [ ] Implement claim intake and document upload.
+- [ ] Set up database and secure object storage.
+- [ ] Add claim status tracking.
+
+### Phase 2 — Document Intelligence
+- [ ] Integrate OCR and structured extraction.
+- [ ] Add document completeness checks.
+- [ ] Implement cross-document consistency validation.
+- [ ] Evaluate multilingual OCR.
+
+### Phase 3 — Policy and Risk Analysis
+- [ ] Implement configurable policy rules.
+- [ ] Add duplicate detection and image-anomaly checks.
+- [ ] Create explainable risk indicators.
+- [ ] Validate results against labeled cases.
+
+### Phase 4 — Recommendations and HITL
+- [ ] Implement schema-validated recommendations.
+- [ ] Add evidence-grounded summarization.
+- [ ] Build the reviewer dashboard and documented overrides.
+- [ ] Add audit events and notifications.
+
+### Phase 5 — AWS Production Readiness
+- [ ] Provision infrastructure as code.
+- [ ] Configure VPC, IAM, private data services, encryption, and secrets.
+- [ ] Add SQS workers and a dead-letter queue.
+- [ ] Add CloudWatch dashboards/alarms and CloudTrail.
+- [ ] Test backups, restoration, incident response, and data deletion.
+- [ ] Complete security, privacy, performance, and model evaluations.
 
 ## 🔮 Future Enhancements
 
+- Authorized integration with insurer policy/claims systems.
 - Multilingual OCR for additional Indian languages.
-- Integration with authorized insurer policy and claims APIs.
-- Advanced image-forensics models for document tampering detection.
-- Graph-based analysis of related claims and duplicate submissions.
-- Configurable workflows for different insurers and policy products.
-- Reviewer feedback loops and model performance monitoring.
-- Explainable dashboards for anomaly indicators and evidence references.
-- Secure event-driven processing for high-volume workloads.
-- Automated generation of claim assessment reports.
-- Carefully evaluated agentic workflows for coordinating verification tasks.
-
----
+- Better document image-forensics models.
+- Graph-based analysis of duplicate or related claims.
+- Secure reviewer feedback and model monitoring.
+- Evidence visualization with page and image-region references.
+- Carefully evaluated agentic orchestration for verification tasks.
 
 ## 🤝 Contributing
 
-Contributions, suggestions, and feedback are welcome.
+Contributions and feedback are welcome.
 
 1. Fork the repository.
 2. Create a feature branch.
-3. Implement your changes and add relevant tests.
-4. Submit a pull request describing the changes and validation performed.
+3. Implement the change and add tests.
+4. Open a pull request describing the change and validation performed.
 
-Please avoid including real claimant data, credentials, or confidential insurance documents in issues, commits, and pull requests.
-
----
+Do not include claimant data, secrets, or confidential insurance documents in issues, commits, or pull requests.
 
 ## ⚠️ Disclaimer
 
-This project is intended for research, learning, and prototype development.
-
-- AI-generated recommendations are advisory and require appropriate human review.
-- Document anomaly detection does not independently establish fraud.
-- Policy verification depends on the accuracy and availability of authorized source data.
-- The system is not a substitute for insurer procedures, contractual policy interpretation, or applicable legal and regulatory requirements.
-- Production deployment requires appropriate validation, security testing, privacy controls, and operational governance.
-
----
+This project is intended for research, learning, and prototype development. AI recommendations are advisory. An anomaly score does not independently establish fraud, and policy verification depends on authorized, accurate source data. Production deployment requires appropriate legal and compliance review, security testing, model validation, privacy controls, and operational governance.
 
 ## 📄 License
 
-Choose and add an appropriate open-source license before distributing the project. For example, the MIT License may be suitable if you intend to permit broad reuse, subject to its terms.
+Add a license file before distributing the project. Select a license that matches the reuse rights you intend to grant.
 
----
+## 👨‍💻 Project
 
-## 👨‍💻 Author
-
-**Project:** AI Insurance Claim Approval Agent
-
-**Domain:** Artificial Intelligence · InsurTech · Document Intelligence · Human-in-the-Loop Systems
-
-If you find this project useful, consider giving the repository a ⭐ on GitHub.
+**Domain:** Artificial Intelligence · InsurTech · Document Intelligence · Human-in-the-Loop Systems · AWS
