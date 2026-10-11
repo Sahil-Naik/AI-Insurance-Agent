@@ -219,7 +219,7 @@ This project is a technical prototype and does not itself establish regulatory c
 7. **Reproducibility:** Record model/ruleset versions, relevant configuration, evidence references, and reviewer overrides.
 8. **Prompt-injection resistance:** Instructions found inside uploaded documents must never override system policy or authorize tools.
 9. **Tool restrictions:** AI components should have only the narrowly scoped tools needed for their task.
-10. **Guardrails:** See [`guardrails.md`](guardrails.md) for the proposed safety and operational requirements.
+10. **Guardrails:** See [`documents\guardrails.md`](guardrails.md) for the proposed safety and operational requirements.
 
 ## 📊 Evaluation Metrics
 
