@@ -1,0 +1,39 @@
+{
+  "anchor_date": "2024-07-01",
+  "counts": {
+    "claims": 60,
+    "customers": 60
+  },
+  "coverage_breakdown": {
+    "COVERED": 35,
+    "NOT_COVERED": 23,
+    "PARTIAL": 2
+  },
+  "currency": "INR",
+  "documents": 1327,
+  "generator": "data/vehicle/motor_corpus/build.py",
+  "marker": "SYNTHETIC TEST DATA \u2014 NOT A REAL INSURANCE RECORD",
+  "region": "India",
+  "scenarios": [
+    "REAR_END_OD",
+    "THEFT_VEHICLE",
+    "HAIL_DENT",
+    "WATER_INGRESS",
+    "OWN_DAMAGE_SKID",
+    "TP_BODILY_INJURY",
+    "KEY_LOST_THEFT",
+    "PASSENGER_INJURY"
+  ],
+  "seed": 42,
+  "source_csv": "data_synthetic_with_contacts.csv",
+  "tier_breakdown": {
+    "Basic": 20,
+    "Extended": 20,
+    "Premium": 20
+  },
+  "tiers": [
+    "Basic",
+    "Extended",
+    "Premium"
+  ]
+}
