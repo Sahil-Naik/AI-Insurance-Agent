@@ -1,0 +1,9 @@
+# Generated document corpus — do not commit.
+# Rebuild with: python data/vehicle/build_motor_corpus.py --customers 60 --clean
+# The generator code, the CSVs and this directory's own README stay tracked.
+data/vehicle/clean/corpus/
+
+# Python bytecode / build artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
